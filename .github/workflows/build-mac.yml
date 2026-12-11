@@ -1,0 +1,37 @@
+name: Build macOS App
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Installer les dépendances (dont modules natifs macOS)
+        run: npm ci
+
+      - name: Compiler l'application macOS
+        run: npm run dist:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Publier les paquets macOS (.dmg et .zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cash-express-diag-mac
+          path: |
+            dist/*.dmg
+            dist/*.zip

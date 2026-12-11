@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cash Express — Poste de Contrôle & Rapports</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#064e3b">
+    <style>
+        :root {
+            --bg-dark: #061a14;
+            --card-bg: rgba(6, 78, 59, 0.45);
+            --card-border: rgba(0, 166, 81, 0.3);
+            --ce-green: #00a651;
+            --ce-lightgreen: #8dc63f;
+            --primary: #00a651;
+            --primary-hover: #008c44;
+            --accent: #34d399;
+            --text-main: #f0fdf4;
+            --text-muted: #a7f3d0;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); margin: 0; padding: 20px; padding-bottom: 50px; }
+        .container { max-width: 560px; margin: 0 auto; }
+
+        .store-header { background: #ffffff; border: 3px solid var(--ce-green); border-radius: 20px; padding: 18px 16px 14px 16px; text-align: center; margin-bottom: 20px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); }
+        .logo-img { max-width: 260px; width: 100%; height: auto; display: block; margin: 0 auto; }
+        .store-subtitle { margin: 8px 0 0 0; font-size: 11px; color: #065f46; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+
+        .app-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; background: rgba(4, 47, 35, 0.8); border: 1px solid var(--ce-green); color: var(--text-muted); padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; text-align: center; font-size: 13px; margin-top: 0; box-shadow: none; }
+        .tab-btn.active { background: var(--ce-green); color: #ffffff; }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; }
+
+        .panel-card { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid var(--card-border); border-radius: 16px; padding: 24px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .step-title { font-size: 18px; font-weight: 700; color: #ffffff; margin-top: 0; margin-bottom: 14px; border-bottom: 1px solid rgba(52, 211, 153, 0.15); padding-bottom: 10px; }
+        .status { font-size: 13px; color: var(--text-muted); margin: 10px 0; line-height: 1.6; }
+
+        .connection-banner { background: rgba(2, 44, 34, 0.85); border: 1px solid #047857; padding: 14px; border-radius: 12px; margin-bottom: 16px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .connection-banner.connected { border-color: var(--accent); background: rgba(6, 95, 70, 0.55); color: #ffffff; }
+
+        .specs-box { background: rgba(2, 44, 34, 0.8); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; margin-bottom: 16px; }
+        .model-highlight { font-size: 18px; font-weight: 800; color: #ffffff; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed rgba(52, 211, 153, 0.25); }
+        .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px; }
+
+        .workflow-box { background: rgba(2, 44, 34, 0.6); border: 1px dashed #047857; padding: 14px; border-radius: 12px; font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+        .workflow-box strong { color: #ffffff; }
+
+        .pdf-ready-box { display: none; background: rgba(6, 95, 70, 0.75); border: 2px solid var(--accent); border-radius: 14px; padding: 16px; margin-top: 16px; text-align: center; }
+
+        button { background-color: var(--primary); color: white; border: none; padding: 14px 16px; font-size: 15px; font-weight: 600; border-radius: 10px; width: 100%; cursor: pointer; transition: background-color 0.2s, transform 0.1s; box-shadow: 0 2px 6px rgba(0, 166, 81, 0.3); margin-top: 10px; }
+        button:hover { background-color: var(--primary-hover); }
+        button:active { transform: scale(0.98); }
+
+        .history-card { background: rgba(6, 78, 59, 0.6); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+        .history-card h4 { margin: 0 0 6px 0; color: #34d399; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- En-tête identique -->
+        <div class="store-header">
+            <img src="logo.png" alt="Cash Express" class="logo-img" onerror="this.style.display='none'; document.getElementById('headerSvgFallback').style.display='block';">
+            <svg id="headerSvgFallback" style="display:none; max-width:250px; margin:0 auto;" viewBox="0 0 420 95" xmlns="http://www.w3.org/2000/svg">
+                <text x="10" y="55" font-family="Arial Rounded MT Bold, Helvetica, sans-serif" font-size="52" font-weight="900" fill="#111f24">cash</text>
+                <text x="145" y="58" font-family="Arial Rounded MT Bold, Helvetica, sans-serif" font-size="60" font-weight="900" fill="#8dc63f">€</text>
+                <text x="195" y="55" font-family="Arial Rounded MT Bold, Helvetica, sans-serif" font-size="52" font-weight="900" fill="#111f24">xpress</text>
+                <text x="210" y="82" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#111f24" text-anchor="middle">L'OCCASION <tspan fill="#8dc63f">TOUT NATURELLEMENT</tspan></text>
+            </svg>
+            <p class="store-subtitle">Poste de Synchronisation & Rapports PDF</p>
+        </div>
+
+        <!-- Onglets -->
+        <div class="app-tabs" id="appTabsNav">
+            <button class="tab-btn active" onclick="switchView('device')">📱 Appareil & Rapport PDF</button>
+            <button class="tab-btn" onclick="switchView('history')">💻 Historique Magasin</button>
+        </div>
+
+        <!-- VUE 1 : DÉTECTION USB & RÉCUPÉRATION PDF (SANS TESTS SUR PC) -->
+        <div id="viewDevice" class="view-section active">
+            <div class="panel-card">
+                <h3 class="step-title">Synchronisation Mobile USB</h3>
+
+                <div id="connBanner" class="connection-banner">
+                    <span>🔌</span>
+                    <span id="connText">En attente de connexion filaire (Débogage USB)...</span>
+                </div>
+
+                <div class="specs-box" id="specsContainer" style="display:none;">
+                    <div class="model-highlight" id="deviceModelTitle">-</div>
+                    <div class="specs-grid" id="sysInfo"></div>
+                </div>
+
+                <div class="workflow-box">
+                    <div><strong>1.</strong> Branchez le smartphone en USB : l'application <strong>Cash Express Diag</strong> s'installe et reçoit les infos matérielles.</div>
+                    <div><strong>2.</strong> Effectuez les tests directement sur l'écran du téléphone puis générez le PDF.</div>
+                    <div><strong>3.</strong> Rebranchez le téléphone au PC : le rapport PDF est rapatrié et ouvert automatiquement ici.</div>
+                </div>
+
+                <div id="pdfReadyBox" class="pdf-ready-box">
+                    <div style="font-weight: 700; color: #ffffff; font-size: 15px; margin-bottom: 6px;">✅ Rapport PDF rapatrié sur le PC !</div>
+                    <div id="pdfFileName" style="font-size: 12px; color: #a7f3d0; word-break: break-all;"></div>
+                    <button type="button" id="btnOpenLatestPdf" style="background-color: #0284c7; margin-top: 12px;">📄 Ouvrir le rapport PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VUE 2 : HISTORIQUE MAGASIN -->
+        <div id="viewHistory" class="view-section">
+            <div class="panel-card">
+                <h3 class="step-title">💻 Historique des tests du magasin</h3>
+                <p class="status">Tous les mobiles connectés et leurs rapports PDF rapatriés sont archivés automatiquement.</p>
+                <button type="button" onclick="exportToCSV()" style="background-color: #0284c7; margin-bottom: 20px;">📊 Exporter l'historique (Excel / CSV)</button>
+                <div id="historyListContainer"><p style="color:var(--text-muted); font-style:italic;">Aucun test enregistré pour le moment.</p></div>
+                <button type="button" onclick="clearHistory()" style="background-color: #dc2626; margin-top: 20px;">🗑️ Effacer l'historique</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let electronHistoryList = [];
+        let latestPulledPdfPath = null;
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            if (viewName === 'device') {
+                document.getElementById('viewDevice').classList.add('active');
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            } else {
+                document.getElementById('viewHistory').classList.add('active');
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                renderHistory();
+            }
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyListContainer');
+            if (!container) return;
+
+            if (!electronHistoryList || electronHistoryList.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); font-style:italic;">Aucun test enregistré pour le moment.</p>`;
+                return;
+            }
+
+            container.innerHTML = electronHistoryList.map(item => {
+                const title = `${item.brand || ''} ${item.model || 'Inconnu'}`.trim();
+                const safePath = item.pdfPath ? item.pdfPath.replace(/\\/g, '\\\\') : '';
+                return `
+                    <div class="history-card">
+                        <h4>📱 ${title} (${item.os || 'Android'})</h4>
+                        <div><strong>IMEI :</strong> ${item.imei || 'Non renseigné'}</div>
+                        <div><strong>Date :</strong> ${item.date || '-'} | <strong>RAM :</strong> ${item.ram || '?'}</div>
+                        <div><strong>Statut :</strong> ${item.pdfPath ? 'Rapport PDF récupéré ✅' : 'En attente du rapport PDF'}</div>
+                        ${item.pdfPath ? `<button type="button" onclick="window.electronAPI.openPdf('${safePath}')" style="margin-top:8px; padding:9px 12px; font-size:13px; background:#0284c7;">📄 Ouvrir le rapport PDF</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearHistory() {
+            if (confirm("Voulez-vous effacer tout l'historique des tests enregistrés sur ce PC ?")) {
+                electronHistoryList = [];
+                if (window.electronAPI && window.electronAPI.clearHistory) {
+                    window.electronAPI.clearHistory();
+                }
+                renderHistory();
+            }
+        }
+
+        function exportToCSV() {
+            if (!electronHistoryList || electronHistoryList.length === 0) {
+                alert("L'historique est vide, aucun fichier à exporter.");
+                return;
+            }
+            let csvContent = "\uFEFFDate du test;Marque;Modèle;Système;RAM;IMEI;Fichier PDF\n";
+            electronHistoryList.forEach(item => {
+                const date = (item.date || "").replace(/;/g, ",");
+                const brand = (item.brand || "").replace(/;/g, ",");
+                const model = (item.model || "").replace(/;/g, ",");
+                const os = (item.os || "").replace(/;/g, ",");
+                const ram = (item.ram || "").replace(/;/g, ",");
+                const imei = (item.imei || "").replace(/;/g, ",");
+                const pdf = (item.pdfPath || "En attente").replace(/;/g, ",");
+                csvContent += `${date};${brand};${model};${os};${ram};${imei};${pdf}\n`;
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `CashExpress_Historique_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        if (window.electronAPI) {
+            window.electronAPI.getHistory().then((list) => {
+                electronHistoryList = list || [];
+                renderHistory();
+            });
+
+            window.electronAPI.onHistoryUpdated((list) => {
+                electronHistoryList = list || [];
+                renderHistory();
+            });
+
+            window.electronAPI.onDeviceDetected((data) => {
+                const banner = document.getElementById('connBanner');
+                banner.classList.add('connected');
+                document.getElementById('connText').textContent = "Smartphone connecté — Application synchronisée";
+
+                const modelToDisplay = data.marketName ? data.marketName : `${data.brand || ''} ${data.model || 'Mobile'}`.trim();
+                document.getElementById('specsContainer').style.display = 'block';
+                document.getElementById('deviceModelTitle').textContent = `📱 ${modelToDisplay}`;
+
+                document.getElementById('sysInfo').innerHTML = `
+                    <div>🏢 <strong>Marque :</strong> <span style="color:#34d399">${data.brand || 'Inconnue'}</span></div>
+                    <div>🤖 <strong>Système :</strong> <span style="color:#34d399">${data.os || '?'}</span></div>
+                    <div>🧠 <strong>Mémoire RAM :</strong> <span style="color:#34d399">${data.ram || 'Non détectée'}</span></div>
+                    <div>⚙️ <strong>Processeur :</strong> <span style="color:#34d399">${data.cpu || 'Non détecté'}</span></div>
+                    <div style="grid-column: span 2;">🔢 <strong>IMEI :</strong> <span style="color:#34d399; font-family:monospace;">${data.imei || 'Lecture sur le mobile'}</span></div>
+                `;
+            });
+
+            window.electronAPI.onDeviceDisconnected(() => {
+                const banner = document.getElementById('connBanner');
+                banner.classList.remove('connected');
+                document.getElementById('connText').textContent = "Appareil débranché. En attente d'une connexion filaire...";
+                document.getElementById('specsContainer').style.display = 'none';
+            });
+
+            window.electronAPI.onPdfPulled((pdfPath) => {
+                latestPulledPdfPath = pdfPath;
+                const box = document.getElementById('pdfReadyBox');
+                box.style.display = 'block';
+                document.getElementById('pdfFileName').textContent = pdfPath;
+                document.getElementById('btnOpenLatestPdf').onclick = () => window.electronAPI.openPdf(latestPulledPdfPath);
+            });
+        }
+    </script>
+</body>
+</html>
